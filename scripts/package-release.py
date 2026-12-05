@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check and package the file Maven repository that scripts/package-release.sh staged, for a GitHub release."""
 import hashlib
+import os
+import time
 import shutil
 import sys
 import zipfile
@@ -67,7 +69,7 @@ from the DynamisGPU GitHub release, and dynamis-gpu-metal or dynamis-gpu-vulkan 
 See docs/migrating-to-4.0.md in tag v{version}.
 
 Alternatively configure this directory's repository/ folder as a Maven file repository. The parent
-org.dynamisengine:dynamis-parent:1.0.1 is on Maven Central.
+org.dynamisengine:dynamis-parent:1.0.1 comes from the dynamis-parent GitHub release bundle.
 """
 install = """#!/bin/sh
 set -eu
@@ -79,13 +81,22 @@ echo "Installed Vectrix VERSION into $target"
 """.replace("VERSION", version)
 
 archive = out / f"vectrix-{version}-maven.zip"
+epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "315532800"))
+stamp = time.gmtime(epoch)[:6]
+def add_entry(bundle, path, data, mode=0o644):
+    info = zipfile.ZipInfo(path, stamp)
+    info.create_system = 3
+    info.external_attr = (0o100000 | mode) << 16
+    bundle.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+
 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
     prefix = f"vectrix-{version}/"
-    bundle.writestr(prefix + "README.txt", readme)
-    bundle.writestr(prefix + "install.sh", install)
+    add_entry(bundle, prefix + "README.txt", readme)
+    add_entry(bundle, prefix + "install.sh", install, 0o755)
     for file in sorted(repository.rglob("*")):
-        if file.is_file():
-            bundle.write(file, prefix + "repository/" + file.relative_to(repository).as_posix())
+        # Release coordinates resolve directly. Repository-wide Maven metadata contains the deployment time.
+        if file.is_file() and (version.endswith("-SNAPSHOT") or not file.name.startswith("maven-metadata")):
+            add_entry(bundle, prefix + "repository/" + file.relative_to(repository).as_posix(), file.read_bytes())
 
 # The jars as individual downloads too; the ZIP has their POMs and every attachment.
 assets = [archive]
