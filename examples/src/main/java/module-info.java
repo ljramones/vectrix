@@ -8,5 +8,4 @@ module org.dynamisengine.vectrix.examples {
     requires org.dynamisengine.vectrix;
     requires org.dynamisengine.vectrix.render;
     requires org.dynamisengine.vectrix.signal;
-    requires org.dynamisengine.vectrix.ml;
 }

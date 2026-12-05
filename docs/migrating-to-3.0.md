@@ -16,7 +16,7 @@ signatures and change their results, so search your code for them.
 | `Contactsf.nearestFace` (and d) | Outside the box: minus the distance to the face's plane | Minus the distance to the box | Nothing for contact generation |
 | `InstanceSubmissionPipeline.processFrame` (now in DynamisGPU's `dynamis-gpu-vectrix`) | Bounds written at `order[i]` | Bounds written at slot `i`, like the uploads | Read bounds by slot |
 | `Easingf.spring` (and d) | Ended slightly off 1 | Ends exactly at 1 | Nothing |
-| `Sampler.argmax` | A NaN won only in the first position | The first NaN wins anywhere, like `Pool2d.max` | Nothing |
+| `Sampler.argmax` | A NaN won only in the first position | The first NaN wins anywhere, like NNJava’s max-pooling operation | Nothing |
 | `DirectionMappingsf.hemiOctahedralEncode` (and d) | Meaningless for z < 0 | Folds z < 0 onto the upper hemisphere | Nothing |
 | `TransferFunctionsd.pqDecode` (and f) | NaN above about 1.99 | Clamps the signal to [0, 1] | Nothing |
 | `SphericalGaussiansf.irradianceFitted` (and d) | Wrong, even negative, for sharpness below 1 | Exact below sharpness 1 | Nothing |
@@ -69,5 +69,5 @@ valid arguments is unaffected. The CHANGELOG lists each case. The ones most like
 - `UnscentedKalman` rejects `n + kappa <= 0`.
 - `Wavelet.fromLowpass` rejects taps that are not orthonormal.
 - `FirDesign.kaiserBeta` and `FirDesign.kaiserTaps` reject an attenuation that is not positive and finite.
-- `Formats.quantizeInt8` rejects NaN and infinite input.
+- The int8 quantizer (now in NNJava) rejects NaN and infinite input.
 - `AtmosphereModel` rejects non-finite fields.

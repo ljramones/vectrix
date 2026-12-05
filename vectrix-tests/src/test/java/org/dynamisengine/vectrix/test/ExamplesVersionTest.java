@@ -33,8 +33,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * The separate projects in this repository (the examples and vectrix-gpu) build against this version of the library
- * and carry it themselves, so a release cannot leave them behind.
+ * The examples build against this version of the library
+ * and carry that version in their standalone POM.
  */
 class ExamplesVersionTest {
 
@@ -51,16 +51,5 @@ class ExamplesVersionTest {
         assertEquals(version, first(ex, "<vectrix\\.version>([^<]+)</vectrix\\.version>"), "examples/pom.xml vectrix.version");
         assertEquals(version, first(ex, "<artifactId>vectrix-examples</artifactId>\\s*<version>([^<]+)</version>"),
             "examples/pom.xml version");
-    }
-
-    @Test
-    void vectrixGpuUsesTheLibraryVersion() throws IOException {
-        String lib = Files.readString(Sources.ROOT.resolve("pom.xml"));
-        String gpu = Files.readString(Sources.ROOT.resolve("vectrix-gpu/pom.xml"));
-        String version = first(lib, "<artifactId>vectrix-parent</artifactId>\\s*<version>([^<]+)</version>");
-        assertEquals(version, first(gpu, "<vectrix\\.version>([^<]+)</vectrix\\.version>"),
-            "vectrix-gpu/pom.xml vectrix.version");
-        assertEquals(version, first(gpu, "<artifactId>vectrix-gpu</artifactId>\\s*<version>([^<]+)</version>"),
-            "vectrix-gpu/pom.xml version");
     }
 }

@@ -40,7 +40,7 @@ final class Sources {
     static final Path ROOT = Path.of("..");
 
     /** The jars' modules, in dependency order. */
-    static final List<String> MODULES = List.of("vectrix-core", "vectrix-render", "vectrix-signal", "vectrix-ml");
+    static final List<String> MODULES = List.of("vectrix-core", "vectrix-render", "vectrix-signal");
 
     private Sources() {
     }

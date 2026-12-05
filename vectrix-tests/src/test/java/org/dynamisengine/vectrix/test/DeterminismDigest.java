@@ -114,10 +114,9 @@ public final class DeterminismDigest {
         lines.forEach(System.out::println);
     }
 
-    /** One class of each jar (4.0): the digest covers the classes of all four. */
+    /** One class of each CPU math jar. */
     static final String[] JAR_ANCHORS = {"org.dynamisengine.vectrix.core.Matrix4f",
-        "org.dynamisengine.vectrix.color.ColorGamut", "org.dynamisengine.vectrix.fft.ComplexFft2d",
-        "org.dynamisengine.vectrix.nn.BlockQuant"};
+        "org.dynamisengine.vectrix.color.ColorGamut", "org.dynamisengine.vectrix.fft.ComplexFft2d"};
 
     /** Every top-level class of the library, sorted. */
     private static List<String> classNames() throws Exception {

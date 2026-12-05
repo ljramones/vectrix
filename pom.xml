@@ -21,7 +21,6 @@
         <module>vectrix-core</module>
         <module>vectrix-render</module>
         <module>vectrix-signal</module>
-        <module>vectrix-ml</module>
         <module>vectrix</module>
         <module>vectrix-tests</module>
     </modules>

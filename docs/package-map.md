@@ -1,18 +1,16 @@
 # Package map
 
-Vectrix has 29 top-level packages under `org.dynamisengine.vectrix`. `curve` has four subpackages (`scalar`, `vec2`,
-`vec3`, `vec4`), so there are 33 packages in all.
+Vectrix has 28 top-level packages under `org.dynamisengine.vectrix`. `curve` has four subpackages (`scalar`, `vec2`,
+`vec3`, `vec4`), so there are 32 packages in all.
 
-Since 4.0 they ship in four jars, each its own JPMS module:
+These packages ship in three jars, each with its own JPMS module.
 
 | Jar | Module | Packages |
 |---|---|---|
 | `vectrix-core` | `org.dynamisengine.vectrix` | `core`, `simd`, `affine`, `animation`, `curve`, `easing`, `hash`, `ik`, `linalg`, `physics`, `sdf`, `soa`, `world`, `geometry`, `blas` |
 | `vectrix-render` | `org.dynamisengine.vectrix.render` | `color`, `brdf`, `optics`, `atmosphere`, `renderingmath`, `ltc`, `sh`, `spherical`, `sampling`, `camera`, `gpu` |
 | `vectrix-signal` | `org.dynamisengine.vectrix.signal` | `fft`, `dsp` |
-| `vectrix-ml` | `org.dynamisengine.vectrix.ml` | `nn` |
 
-- **Dependencies between jars:** `vectrix-render`, `vectrix-signal` and `vectrix-ml` each depend on `vectrix-core` only,
   and their modules require it transitively. `vectrix-core` depends on nothing.
 - **The whole library:** the `vectrix` artifact holds no classes and depends on all four jars, so one dependency still
   brings everything.
@@ -53,7 +51,6 @@ only on packages in its own jar or in `vectrix-core`.
 | 3 | `camera` | render | Projections for every depth range, depth conversion, jitter, shadow cascades, cluster grids | `sampling` |
 | 3 | `dsp` | signal | Windows, FIR/IIR filters, spectra, transforms, Wiener filtering, Kalman and particle filters | `fft`, `hash` |
 | 3 | `geometry` | core | Intersections, closest points, contacts, bounding volumes, frustum culling | `linalg`, `simd`, `soa` |
-| 3 | `nn` | ml | Neural-network kernels: element-wise arithmetic, activations, softmax, norms, attention, embeddings, convolution, block quantization, losses, optimizers | `blas`, `hash`, `simd` |
 | 4 | `gpu` | render | GPU data encodings: half floats, packed unorm/snorm and float formats, octahedral normals, quaternion compression | `color` |
 
 ## Where to start

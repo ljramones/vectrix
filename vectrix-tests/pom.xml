@@ -40,11 +40,6 @@
         </dependency>
         <dependency>
             <groupId>org.dynamisengine</groupId>
-            <artifactId>vectrix-ml</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.dynamisengine</groupId>
             <artifactId>vectrix-core</artifactId>
             <version>${project.version}</version>
             <type>test-jar</type>
@@ -73,13 +68,11 @@
                                 <classpathDependencyExclude>org.dynamisengine:vectrix-core</classpathDependencyExclude>
                                 <classpathDependencyExclude>org.dynamisengine:vectrix-render</classpathDependencyExclude>
                                 <classpathDependencyExclude>org.dynamisengine:vectrix-signal</classpathDependencyExclude>
-                                <classpathDependencyExclude>org.dynamisengine:vectrix-ml</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <additionalClasspathElements>
                                 <additionalClasspathElement>${vectrix.root}/vectrix-core/target/classes-simd</additionalClasspathElement>
                                 <additionalClasspathElement>${vectrix.root}/vectrix-render/target/classes-simd</additionalClasspathElement>
                                 <additionalClasspathElement>${vectrix.root}/vectrix-signal/target/classes-simd</additionalClasspathElement>
-                                <additionalClasspathElement>${vectrix.root}/vectrix-ml/target/classes-simd</additionalClasspathElement>
                                 <additionalClasspathElement>${vectrix.root}/vectrix-core/target/test-classes</additionalClasspathElement>
                             </additionalClasspathElements>
                         </configuration>
