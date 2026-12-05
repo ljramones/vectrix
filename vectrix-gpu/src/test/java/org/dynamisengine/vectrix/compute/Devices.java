@@ -62,15 +62,18 @@ final class Devices {
     }
 
     /**
-     * The backends whose {@code fma} is fused (one rounding). Float kernels port Vectrix's {@code Math.fma}, so only
-     * these can match Vectrix bit for bit. Vulkan does not require a fused fma (its precision rules inherit fma from
+     * Backends for parity tests that require a fused {@code fma} (one rounding). A Vulkan device without the strict
+     * FP32 execution mode is listed to report a skip when the case runs. Float kernels port Vectrix's {@code Math.fma}, so only
+     * devices with fused fma can match Vectrix bit for bit. Vulkan does not require a fused fma (its precision rules inherit fma from
      * a multiply followed by an add), and Mesa's lavapipe computes it with two roundings. Integer, conversion and
      * engine kernels need no fma and run on every backend.
      */
     static List<String> namesWithFusedFma() {
-        return names().stream().filter(Devices::fusesFma).toList();
+        // Keep unsupported Vulkan kernel cases visible as JUnit skips when they try to open their device.
+        return names().stream().filter(name -> !supportsParity(name) || fusesFma(name)).toList();
     }
 
+    private static final java.util.Map<String, Boolean> PRESERVES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<String, Boolean> FUSED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
@@ -82,10 +85,7 @@ final class Devices {
             if (n.equals("reference")) {
                 return true;
             }
-            if (n.equals("vulkan") && !supportsFloat32Parity(adapter(n))) {
-                return false;
-            }
-            try (GpuDevice device = open(n)) {
+            try (GpuDevice device = openDevice(n)) {
                 return device.capabilities().shaderFeatures()
                         .contains(org.dynamisengine.gpu.api.compute.GpuCapabilities.FUSED_FMA);
             }
@@ -124,19 +124,22 @@ final class Devices {
         return !name.equals("reference");
     }
 
-    /** Opens the first device of backend {@code name}. */
+    /** Opens the first device for a test that will create Vectrix kernel pipelines. */
     static GpuDevice open(String name) {
-        GpuAdapter adapter = adapter(name);
-        if (name.equals("vulkan")) {
-            org.junit.jupiter.api.Assumptions.assumeTrue(supportsFloat32Parity(adapter),
-                    "Vectrix SPIR-V requires shaderSignedZeroInfNanPreserveFloat32 for NaN, infinity and signed zero");
-        }
-        return adapter.open();
+        org.junit.jupiter.api.Assumptions.assumeTrue(supportsParity(name),
+                "All Vectrix SPIR-V pipelines require shaderSignedZeroInfNanPreserveFloat32");
+        return openDevice(name);
     }
 
-    private static boolean supportsFloat32Parity(GpuAdapter adapter) {
-        return adapter.capabilities().shaderFeatures().contains(
-                org.dynamisengine.gpu.api.compute.GpuCapabilities.SIGNED_ZERO_INF_NAN_PRESERVE_FP32);
+    /** Opens the first device for capability and API checks that do not create Vectrix kernels. */
+    static GpuDevice openDevice(String name) {
+        return adapter(name).open();
+    }
+
+    private static boolean supportsParity(String name) {
+        return !name.equals("vulkan") || PRESERVES.computeIfAbsent(name, backend -> adapter(backend)
+                .capabilities().shaderFeatures().contains(
+                        org.dynamisengine.gpu.api.compute.GpuCapabilities.SIGNED_ZERO_INF_NAN_PRESERVE_FP32));
     }
 
     private static GpuAdapter adapter(String name) {
