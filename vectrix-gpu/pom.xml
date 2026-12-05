@@ -21,7 +21,7 @@
 
     <groupId>org.dynamisengine</groupId>
     <artifactId>vectrix-gpu</artifactId>
-    <version>4.2.0-SNAPSHOT</version>
+    <version>5.0.0-SNAPSHOT</version>
     <name>Vectrix GPU kernels</name>
     <description>GPU twins of Vectrix kernels (Slang, compiled to SPIR-V and Metal) for DynamisGPU</description>
 
@@ -34,7 +34,7 @@
 
     <properties>
         <!-- Kept equal to the library version by ExamplesVersionTest in the library build. -->
-        <vectrix.version>4.2.0-SNAPSHOT</vectrix.version>
+        <vectrix.version>5.0.0-SNAPSHOT</vectrix.version>
         <!-- ShaderBuild emits SPV_KHR_float_controls. The Vulkan backend checks the requested
              floating-point mode before creating the pipeline; native Metal retains IEEE math. -->
         <dynamisgpu.version>1.17.1</dynamisgpu.version>
