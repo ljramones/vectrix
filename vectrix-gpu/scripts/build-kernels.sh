@@ -10,12 +10,12 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 version=$(sed -n 's:.*<dynamisgpu.version>\(.*\)</dynamisgpu.version>.*:\1:p' pom.xml)
-jar="${MAVEN_REPO:-$HOME/.m2/repository}/org/dynamisengine/dynamis-gpu-shaders/$version/dynamis-gpu-shaders-$version.jar"
+jar="${MAVEN_REPOSITORY:-${MAVEN_REPO:-$HOME/.m2/repository}}/org/dynamisengine/dynamis-gpu-shaders/$version/dynamis-gpu-shaders-$version.jar"
 if [ ! -f "$jar" ]; then
   echo "missing $jar: install DynamisGPU $version (see README.md)" >&2
   exit 1
 fi
-build() { java -cp "$jar" org.dynamisengine.gpu.shaders.ShaderBuild "$@"; }
+build() { java -cp "$jar" org.dynamisengine.gpu.shaders.ShaderBuild --preserve-float32 "$@"; }
 main=src/main/slang test=src/test/slang
 build --src "$main" --kernels "$main/kernels.list" --manifest kernels.properties \
   --out src/main/resources/org/dynamisengine/vectrix/compute/kernels

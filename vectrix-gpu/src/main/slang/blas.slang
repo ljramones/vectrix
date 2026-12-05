@@ -45,6 +45,52 @@ uint nodeStart(uint blocks, uint depth, uint idx)
     return start;
 }
 
+#ifdef DYNAMIS_SPIRV
+// Scale binary32 by 2^k with one round-to-nearest-even, as Java's Math.scalb. Doing the
+// exponent adjustment on bits preserves subnormal inputs, even on devices that flush floats.
+// Rescaling the result uses the same path, including the tie between zero and MIN_VALUE.
+float scaleBy(uint bits, int k)
+{
+    uint sign = bits & 0x80000000u;
+    uint mag = bits & 0x7FFFFFFFu;
+    int exponent = int(mag >> 23);
+    if (mag == 0u || exponent == 255)
+    {
+        return asfloat(bits);
+    }
+
+    uint significand = (mag & 0x007FFFFFu) | 0x00800000u;
+    if (exponent == 0)
+    {
+        int shift = 23 - int(firstbithigh(mag));
+        significand = mag << shift;
+        exponent = 1 - shift;
+    }
+    exponent += k;
+    if (exponent >= 255)
+    {
+        return asfloat(sign | 0x7F800000u);
+    }
+    if (exponent > 0)
+    {
+        return asfloat(sign | (uint(exponent) << 23) | (significand & 0x007FFFFFu));
+    }
+    if (exponent < -23)
+    {
+        return asfloat(sign);
+    }
+    uint shift = uint(1 - exponent);
+    uint rounded = significand >> shift;
+    uint tail = significand & ((1u << shift) - 1u);
+    uint halfUlp = 1u << (shift - 1u);
+    if (tail > halfUlp || (tail == halfUlp && (rounded & 1u) != 0u))
+    {
+        rounded++;
+    }
+    return asfloat(sign | rounded);
+}
+
+#else
 // 2^j as a float, for j in [-126, 127].
 float pow2(int j)
 {
@@ -80,6 +126,8 @@ float scaleBy(uint bits, int k)
     // x·2^-64 is exact unless it is below 2^-126, and then the whole product rounds to zero either way
     return (x * pow2(-64)) * pow2(-63);
 }
+
+#endif
 
 // Blasf.step: one element of reduction `op` added to lane value `a` (0 dot, 1 sum, 2 asum, 3 sum of squares,
 // 4 sum of squares of x·2^k, nrm2's rescaled pass).

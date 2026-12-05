@@ -47,13 +47,18 @@ class DeviceCapabilitiesTest {
     @MethodSource("backends")
     void appleGpusFuseFma(String backend) {
         boolean apple;
-        try (GpuDevice device = Devices.open(backend)) {
+        try (GpuDevice device = Devices.openDevice(backend)) {
             apple = backend.equals("metal") || device.adapter().id().contains(":" + 0x106B + ":");
             System.out.println(backend + " (" + device.adapter().name() + "): fused fma = " + Devices.fusesFma(backend));
         }
         if (apple || backend.equals("reference")) {
             assertTrue(Devices.fusesFma(backend), backend + " must fuse fma");
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("backends")
+    void reportedFmaMatchesKernelMeasurement(String backend) {
         org.junit.jupiter.api.Assertions.assertEquals(Devices.probeFusedFma(backend), Devices.fusesFma(backend),
                 backend + ": DynamisGPU's FUSED_FMA must agree with the math_probe measurement");
     }
