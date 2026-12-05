@@ -14,7 +14,6 @@ commit. The guides in [`../docs/guides`](../docs/guides) quote these files.
 | [`ShLighting`](src/main/java/org/dynamisengine/vectrix/examples/ShLighting.java) | Baking an environment into spherical harmonics, diffuse irradiance |
 | [`SignalProcessing`](src/main/java/org/dynamisengine/vectrix/examples/SignalProcessing.java) | Welch spectrum, FIR design and streaming convolution, Butterworth IIR |
 | [`KalmanTracking`](src/main/java/org/dynamisengine/vectrix/examples/KalmanTracking.java) | A constant-velocity Kalman filter with outlier gating |
-| [`TinyNetwork`](src/main/java/org/dynamisengine/vectrix/examples/TinyNetwork.java) | A two-layer network trained with GEMM, activations, cross-entropy and AdamW |
 
 ## Running them
 

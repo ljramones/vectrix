@@ -54,7 +54,6 @@ import org.dynamisengine.vectrix.fft.RealFftd;
 import org.dynamisengine.vectrix.geometry.BoundingVolumesd;
 import org.dynamisengine.vectrix.geometry.BoundingVolumesf;
 import org.dynamisengine.vectrix.hash.Philox;
-import org.dynamisengine.vectrix.nn.Formats;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -332,74 +331,6 @@ class LastIssues30Test {
                     : vector(elem));
         }
         return c.getConstructors()[0].newInstance(points);
-    }
-
-    // ---- nn.Formats.quantizeInt8: tiny blocks
-
-    @Test
-    void tinyInt8BlocksKeepMeaningfulCodes() {
-        float[] x = new float[64];
-        for (int j = 0; j < 32; j++) {
-            x[j] = (j - 16) * Float.MIN_VALUE;   // subnormals -16..15 ulps: before 3.0 the scale underflowed to 0
-        }
-        x[32] = 190 * Float.MIN_VALUE;          // 190/127 rounded to nearest is 1 ulp: 190 would clamp to 127
-        x[33] = -95 * Float.MIN_VALUE;
-        x[34] = 3 * Float.MIN_VALUE;
-        byte[] q = new byte[64];
-        float[] scales = new float[2];
-        Formats.quantizeInt8(x, 0, 64, q, 0, scales, 0);
-        assertEquals(Float.MIN_VALUE, scales[0]);
-        float[] back = new float[64];
-        Formats.dequantizeInt8(q, 0, scales, 0, back, 0, 64);
-        for (int j = 0; j < 32; j++) {
-            assertEquals(j - 16, q[j]);
-            assertEquals(x[j], back[j], "subnormal values are encoded exactly");
-        }
-        assertEquals(2 * Float.MIN_VALUE, scales[1]);
-        assertEquals(95, q[32]);
-        assertEquals(-48, q[33]); // -47.5 rounds to even
-        assertEquals(2, q[34]);
-        for (int j = 32; j < 64; j++) {
-            assertTrue(Math.abs(back[j] - x[j]) <= scales[1] / 2, "error within half a scale");
-        }
-
-        // random tiny blocks: codes within ±127, error within half a scale, scale never below max|x| / 127
-        SplittableRandom r = new SplittableRandom(34);
-        float[] blk = new float[32];
-        byte[] qb = new byte[32];
-        float[] sb = new float[1];
-        float[] bb = new float[32];
-        for (int i = 0; i < 2000; i++) {
-            double mag = Math.scalb(1.0, -149 + r.nextInt(30));
-            double amax = 0;
-            for (int j = 0; j < 32; j++) {
-                blk[j] = (float) (r.nextDouble(-1, 1) * mag);
-                amax = Math.max(amax, Math.abs(blk[j]));
-            }
-            Formats.quantizeInt8(blk, 0, 32, qb, 0, sb, 0);
-            Formats.dequantizeInt8(qb, 0, sb, 0, bb, 0, 32);
-            if (amax == 0) {
-                assertEquals(0f, sb[0]);
-                continue;
-            }
-            assertTrue(sb[0] >= amax / 127, "case " + i);
-            int largest = 0;
-            for (int j = 0; j < 32; j++) {
-                assertTrue(Math.abs(qb[j]) <= 127);
-                largest = Math.max(largest, Math.abs(qb[j]));
-                assertTrue(Math.abs((double) bb[j] - blk[j]) <= sb[0] * 0.5000001 + Math.ulp(blk[j]),
-                        "case " + i + " element " + j);
-            }
-            assertTrue(largest >= Math.min(63, Math.round(amax / Float.MIN_VALUE)), "case " + i + ": " + largest);
-        }
-
-        // normal blocks are unchanged: the scale is max|x| / 127 rounded to nearest, and the largest maps to 127
-        float[] normal = new float[32];
-        normal[5] = -3.5f;
-        normal[9] = 1e-3f;
-        Formats.quantizeInt8(normal, 0, 32, qb, 0, sb, 0);
-        assertEquals(3.5f / 127f, sb[0]);
-        assertEquals(-127, qb[5]);
     }
 
     // ---- dsp.Spectra and dsp.Wiener: float overloads round the double results once

@@ -30,8 +30,7 @@ explains what changed.
 </dependency>
 ```
 
-`vectrix` brings the whole library, which is four jars since 4.0: `vectrix-core`, `vectrix-render`, `vectrix-signal`
-and `vectrix-ml`. You can depend on only the ones you use ([package map](docs/package-map.md)). For the Vector API
+`vectrix` brings the three CPU math jars: `vectrix-core`, `vectrix-render` and `vectrix-signal`. You can depend on only the ones you use ([package map](docs/package-map.md)). For the Vector API
 kernels, depend on the jars with `<classifier>simd</classifier>` and run with `--add-modules jdk.incubator.vector`.
 [Getting started](docs/getting-started.md) covers Gradle, modules and JVM flags, and
 [migrating to 4.0](docs/migrating-to-4.0.md) the changes from 3.x.
@@ -73,14 +72,11 @@ The [examples](examples/README.md) are complete, tested programs for each topic.
 | GPU data | `gpu` | [GPU data](docs/guides/gpu-data.md) |
 | Signal processing | `fft`, `dsp` | [Signal processing](docs/guides/signal-processing.md) |
 | Estimation and tracking | `dsp` | [State estimation](docs/guides/state-estimation.md) |
-| Machine learning | `blas`, `nn` | [Machine-learning kernels](docs/guides/machine-learning.md) |
+| Linear algebra | `blas` | [Package map](docs/package-map.md) |
 
 [package-map.md](docs/package-map.md) describes all 29 top-level packages and their dependencies.
 
-GPU versions of the kernels are in a separate artifact, [vectrix-gpu](vectrix-gpu/README.md). It runs them
-through DynamisGPU on Metal or Vulkan and matches the CPU results bit for bit. That covers BLAS and GEMM, the neural
-network kernels (activations, softmax, losses, norms, attention, optimizers, formats), Philox, culling, skinning
-and transforms. The Vectrix jar itself never touches the GPU.
+DynamisGPU owns general compute and geometry dispatch. NNJava owns CPU and GPU neural-network kernels.
 
 ## Documentation
 
@@ -99,7 +95,6 @@ and transforms. The Vectrix jar itself never touches the GPU.
 mvn verify                              # tests, Checkstyle, SpotBugs, coverage; builds the plain and simd jars
 mvn clean verify -Pexperimental         # also the experimental paths (Vector API, FFM, JVMCI)
 mvn install -DskipTests && mvn -f examples/pom.xml verify   # the examples
-mvn install -DskipTests && mvn -f vectrix-gpu/pom.xml verify  # the GPU kernels (vectrix-gpu/README.md)
 ```
 
 [docs/maintainers/](docs/maintainers/) covers benchmarking and releases.

@@ -12,10 +12,9 @@ from pathlib import Path
 version, repository_arg = sys.argv[1:]
 repository = Path(repository_arg).resolve()
 out = repository.parent
-JARS = ["vectrix-core", "vectrix-render", "vectrix-signal", "vectrix-ml"]
+JARS = ["vectrix-core", "vectrix-render", "vectrix-signal"]
 ARTIFACTS = {"vectrix-parent": [], "vectrix": ["", "-sources", "-javadoc"]}
 ARTIFACTS.update({jar: ["", "-simd", "-sources", "-javadoc"] for jar in JARS})
-ARTIFACTS["vectrix-gpu"] = ["", "-sources"]  # since 4.0.1; depends on DynamisGPU's dynamis-gpu-api
 
 
 
@@ -42,7 +41,7 @@ for artifact, suffixes in ARTIFACTS.items():
         own = root.find("{*}parent/{*}version")
     if own is None or own.text != version:
         raise SystemExit(f"Mismatched version in {pom}")
-for internal in ("vectrix-tests", "vectrix-examples"):
+for internal in ("vectrix-tests", "vectrix-examples", "vectrix-ml", "vectrix-gpu"):
     if (repository / "org/dynamisengine" / internal).exists():
         raise SystemExit(f"{internal} must not be published")
 for jar in JARS:
@@ -50,9 +49,6 @@ for jar in JARS:
     with zipfile.ZipFile(path) as z:
         if "module-info.class" not in z.namelist():
             raise SystemExit(f"{path.name} has no module descriptor; package in the default profile")
-
-gpu_pom = ET.parse(staged("vectrix-gpu", "", "pom")).getroot()
-dynamisgpu = gpu_pom.find("{*}properties/{*}dynamisgpu.version").text
 
 readme = f"""Vectrix {version}
 
@@ -63,9 +59,7 @@ Install it into your local Maven repository (~/.m2/repository, or $MAVEN_REPOSIT
     sh install.sh
 
 Then depend on org.dynamisengine:vectrix:{version} for the whole library, or on the jars you use:
-vectrix-core, vectrix-render, vectrix-signal and vectrix-ml (each also with the simd classifier).
-vectrix-gpu (the GPU twins of the kernels) is here too; it needs DynamisGPU {dynamisgpu}'s dynamis-gpu-api,
-from the DynamisGPU GitHub release, and dynamis-gpu-metal or dynamis-gpu-vulkan at runtime.
+vectrix-core, vectrix-render and vectrix-signal (each also with the simd classifier).
 See docs/migrating-to-4.0.md in tag v{version}.
 
 Alternatively configure this directory's repository/ folder as a Maven file repository. The parent
@@ -106,11 +100,6 @@ for jar in JARS:
         destination = out / f"{jar}-{version}{suffix}.jar"
         shutil.copy2(source, destination)
         assets.append(destination)
-for suffix in ("", "-sources"):
-    source = staged("vectrix-gpu", suffix, "jar")
-    destination = out / f"vectrix-gpu-{version}{suffix}.jar"
-    shutil.copy2(source, destination)
-    assets.append(destination)
 (out / "SHA256SUMS").write_text("".join(
     f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in assets))
 print(f"Packaged {archive}")

@@ -29,7 +29,6 @@ implementation("org.dynamisengine:vectrix:4.1.0")
 | `vectrix-core` | Vectors, matrices, quaternions, transforms, curves, geometry and culling, linear algebra, BLAS, IK, physics helpers |
 | `vectrix-render` | Color, BRDFs, optics, atmosphere, spherical harmonics, sampling, cameras, GPU encodings |
 | `vectrix-signal` | FFTs and DSP |
-| `vectrix-ml` | Neural-network kernels and block quantization |
 
 The other three depend on `vectrix-core`. The [package map](package-map.md) lists each jar's packages.
 
