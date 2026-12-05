@@ -463,47 +463,7 @@ class GeometryFunctionsTest {
     }
 
     @Test
-    void vertexNormalsTangentsAndQuality() {
-        // cube with shared corners: angle-weighted normals are exactly the diagonals
-        float[] pos = {-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1};
-        int[] idx = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5};
-        float[] n = new float[24];
-        MeshMath.vertexNormals(pos, idx, 12, true, n);
-        float inv = (float) (1 / Math.sqrt(3));
-        for (int v = 0; v < 8; v++) {
-            assertEquals(Math.signum(pos[3 * v]) * inv, n[3 * v], 1e-6f, "vertex " + v);
-            assertEquals(Math.signum(pos[3 * v + 2]) * inv, n[3 * v + 2], 1e-6f);
-        }
-        MeshMath.vertexNormals(pos, idx, 12, false, n);
-        for (int v = 0; v < 8; v++) {
-            assertEquals(1f, new Vector3f(n[3 * v], n[3 * v + 1], n[3 * v + 2]).length(), 1e-6f);
-        }
-        // planar grid in XY with uv = (x, y): tangent +x, right-handed; mirrored uv: tangent -x, left-handed
-        float[] gp = {0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0};
-        float[] gn = {0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1};
-        int[] gi = {0, 1, 2, 0, 2, 3};
-        float[] tan = new float[16];
-        double[] scr = new double[MeshMath.vertexTangentsScratchSize(4) + 3];
-        java.util.Arrays.fill(scr, 7.5); // stale contents are ignored
-        MeshMath.vertexTangents(gp, gn, new float[] {0, 0, 1, 0, 1, 1, 0, 1}, gi, 2, tan, scr, 3);
-        for (int v = 0; v < 4; v++) {
-            assertEquals(1f, tan[4 * v], 1e-6f);
-            assertEquals(1f, tan[4 * v + 3], 0f);
-        }
-        MeshMath.vertexTangents(gp, gn, new float[] {0, 0, -1, 0, -1, 1, 0, 1}, gi, 2, tan, scr, 3);
-        for (int v = 0; v < 4; v++) {
-            assertEquals(-1f, tan[4 * v], 1e-6f);
-            assertEquals(-1f, tan[4 * v + 3], 0f);
-        }
-        // curved surface: tangents are unit and perpendicular to the normals
-        float[] sp = {0, 0, 1, 1, 0, 0.8f, 1, 1, 0.5f, 0, 1, 0.9f}, sn = new float[12];
-        MeshMath.vertexNormals(sp, gi, 2, true, sn);
-        MeshMath.vertexTangents(sp, sn, new float[] {0, 0, 1, 0, 1, 1, 0, 1}, gi, 2, tan, scr, 3);
-        for (int v = 0; v < 4; v++) {
-            Vector3f t = new Vector3f(tan[4 * v], tan[4 * v + 1], tan[4 * v + 2]);
-            assertEquals(1f, t.length(), 1e-5f);
-            assertEquals(0f, t.dot(sn[3 * v], sn[3 * v + 1], sn[3 * v + 2]), 1e-5f);
-        }
+    void triangleQuality() {
         // quality metrics
         Vector3f e0 = new Vector3f(0, 0, 0), e1 = new Vector3f(1, 0, 0), e2 = new Vector3f(0.5f, (float) (Math.sqrt(3) / 2), 0);
         assertEquals(1f, MeshMath.triangleAspectRatio(e0, e1, e2), 1e-5f);

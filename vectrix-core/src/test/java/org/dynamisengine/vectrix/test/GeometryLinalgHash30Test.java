@@ -50,7 +50,6 @@ import org.dynamisengine.vectrix.geometry.Contactsd;
 import org.dynamisengine.vectrix.geometry.Contactsf;
 import org.dynamisengine.vectrix.geometry.Intersectiond;
 import org.dynamisengine.vectrix.geometry.Intersectionf;
-import org.dynamisengine.vectrix.geometry.MeshMath;
 import org.dynamisengine.vectrix.geometry.RobustPredicates;
 import org.dynamisengine.vectrix.geometry.SpatialCodes;
 import org.dynamisengine.vectrix.hash.Philox;
@@ -251,27 +250,6 @@ class GeometryLinalgHash30Test {
             assertEquals(x, SpatialCodes.morton2dX(m));
             assertEquals(y, SpatialCodes.morton2dY(m));
         }
-    }
-
-    // ---- MeshMath
-
-    @Test
-    void vertexTangentsValidatesItsScratch() {
-        float[] pos = {0, 0, 0, 1, 0, 0, 0, 1, 0};
-        float[] nrm = {0, 0, 1, 0, 0, 1, 0, 0, 1};
-        float[] uv = {0, 0, 1, 0, 0, 1};
-        int[] idx = {0, 1, 2};
-        float[] tan = new float[12];
-        assertEquals(18, MeshMath.vertexTangentsScratchSize(3));
-        assertThrows(IllegalArgumentException.class, () -> MeshMath.vertexTangentsScratchSize(-1));
-        assertThrows(IllegalArgumentException.class, () -> MeshMath.vertexTangents(pos, nrm, uv, idx, 1, tan,
-                new double[18], 1));
-        assertThrows(IllegalArgumentException.class, () -> MeshMath.vertexTangents(pos, nrm, uv, idx, 1, tan,
-                new double[18], -1));
-        assertArrayEquals(new float[12], tan, "nothing written on a bad scratch");
-        MeshMath.vertexTangents(pos, nrm, uv, idx, 1, tan, new double[20], 2);
-        assertEquals(1f, tan[0], 1e-6f);
-        assertEquals(1f, tan[3], 0f);
     }
 
     // ---- BoundingVolumes

@@ -33,12 +33,11 @@
  * <li>sRGB8;</li>
  * <li>octahedral normals, QTangent and smallest-three quaternions.</li>
  * </ul></li>
- * <li>Meshlet normal cones.</li>
  * </ul>
  * Vectrix never calls a graphics API: DynamisGPU binds these contracts.
  * <p>
  * <b>Contract.</b> Threading: the codecs are stateless and safe to call from any thread. Allocation: the codecs (the
- * QTangent encoder included) do not allocate; {@code MeshletCones.normalCone} allocates (asset packing).
+ * QTangent encoder included) do not allocate.
  * Determinism: the codecs use exact integer and IEEE double arithmetic, and the sRGB curve and quaternion error use
  * {@code AccurateMath}, so the bits match across platforms under {@code -Dvectrix.strictMath}. Errors: the codecs
  * clamp out-of-range inputs and throw only for an invalid {@code PackedFormats.qTangent} bit count (inputs without a

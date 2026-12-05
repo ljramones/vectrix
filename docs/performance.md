@@ -35,7 +35,7 @@ Follow these in code that runs every frame:
    frame phase. See [transform representations](#transform-representations).
 5. **Use `Matrix4f` at boundaries**: projection, view, interop with other libraries and shaders that need a full
    `mat4`. Do not make it the bulk per-instance format.
-6. **Run setup-time APIs at setup.** Mesh builders (`MeshletCones.normalCone`)
+6. **Run setup-time APIs at setup.** MeshForge mesh builders
    and asset encoders (`PackedFormats.packQTangent`) allocate.
 7. **Chunking is for scheduling, not speed.** The `...Chunked` kernels and `BatchChunks` split a batch into ranges
    so you can hand them to workers. They do not make a single thread faster.
