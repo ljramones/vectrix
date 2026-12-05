@@ -4,7 +4,7 @@ This guide covers the CPU side of a GPU upload: writing vectors and matrices int
 compressing vertex attributes, and packing per-instance transforms. Vectrix
 never calls a graphics API. It produces the bytes, and you hand them to OpenGL, Vulkan or your engine's GPU layer.
 
-The classes are in `gpu` (codecs and meshlet cones), `affine` (the packed 3x4 affine
+The classes are in `gpu` (codecs), `affine` (the packed 3x4 affine
 transform arrays), `world` (camera-relative transforms for large worlds) and the buffer methods of the `core`
 types. The packed 3x4 layout, matrix storage order and other shared rules are defined once in
 [conventions](../conventions.md).
@@ -26,7 +26,6 @@ pipeline moved to DynamisGPU in Vectrix 3.3; see [Moved to DynamisGPU](#moved-to
 | Rotations in 64 bits | `QuatCompression` | Smallest-three, 16 bits per component. |
 | Instance transforms as packed 3x4 affine | `PackedAffineArray`, `PackedAffineKernels` | The default instancing format. |
 | Model matrices far from the origin | `CameraRelative` | Subtracts the camera before rounding to float. |
-| Meshlet back-face cone culling | `MeshletCones` | Build, test and quantize normal cones. |
 
 ## Byte order
 
@@ -253,28 +252,11 @@ Matrix4x3f model = CameraRelative.modelMatrix(object, new Quaternionf().rotateY(
 Upload it with `Matrix4x3f.getTransposed` for the packed layout. The view matrix then contains only the camera's
 rotation, not its position.
 
-## Meshlet cone culling
-
-A meshlet (cluster) whose triangles all face away from the camera can be skipped before rasterization. The test
-uses a normal cone: an axis and the cosine of a half angle such that every triangle normal of the cluster lies
-inside the cone.
-
-1. At build time, `MeshletCones.normalCone` computes the tightest cone of a range of triangles from a position array
-   and an index array. It writes the axis to `xyz` and the cosine to `w` of a `Vector4f`. A cluster whose normals do
-   not fit in an open hemisphere gets a cosine of -1, which is never culled. This method allocates.
-2. `MeshletCones.quantize` packs the cone into 32 bits (snorm8 axis in bytes 0 to 2, snorm8 cosine in byte 3),
-   widening it so the packed cone still contains every normal. `MeshletCones.dequantize` unpacks it.
-3. `MeshletCones.isBackfacing` tests a cluster's bounding sphere and cone against a camera position. The test is
-   exact: it never culls a cluster with a visible triangle. Port it to your task or mesh shader, or use it for
-   CPU-side culling.
-
 ## Accuracy, allocation and threading
 
 - `PackedFormats` and `PackedNorm` are bit-exact to their Vulkan definitions, and `Half.pack` matches
-  `Float.floatToFloat16`. Normal cones, quantized or not, are
-  conservative.
-- The codecs, the QTangent encoders included, allocate nothing. `MeshletCones.normalCone` allocates; it is meant
-  for setup and asset processing, not per-frame work.
+  `Float.floatToFloat16`.
+- The codecs, including the QTangent encoders, allocate nothing.
 - The batch kernels write only into the arrays and buffers you pass. They are static and keep no state, so threads
   can run them on disjoint output ranges. NIO buffers themselves are not thread-safe: give each thread its own
   buffer or slice.

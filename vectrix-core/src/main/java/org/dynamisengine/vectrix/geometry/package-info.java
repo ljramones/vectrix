@@ -26,7 +26,7 @@
  * tests ({@link org.dynamisengine.vectrix.geometry.Intersectionf}), closest points and contacts, bounding volume
  * construction, frustum culling of single objects ({@link org.dynamisengine.vectrix.geometry.FrustumIntersection})
  * and of structure-of-arrays batches ({@link org.dynamisengine.vectrix.geometry.CullingKernels}), exact orientation
- * predicates, mesh normals and tangents, and Morton and Hilbert codes. The package provides functions on plain
+ * predicates, per-triangle geometry, and Morton and Hilbert codes. The package provides functions on plain
  * coordinates and vectors; it defines no shape types.
  * <p>
  * Every sphere and circle method of {@code Intersectionf} and {@code Intersectiond} takes the radius itself, never its
@@ -37,14 +37,14 @@
  * {@code PolygonsIntersection} are mutable objects, safe for concurrent queries only while nobody updates them.
  * Allocation: the per-object queries and the culling batch do not allocate; construction-time methods do
  * ({@code BoundingVolumes*} hulls, spheres and boxes, the {@code PolygonsIntersection} constructor), as do
- * {@code ClosestPoints*.distanceSquaredTriangleTriangle} and the exact path of {@code RobustPredicates};
- * {@code MeshMath.vertexTangents} takes caller-owned scratch. Determinism: results follow the library's determinism
+ * {@code ClosestPoints*.distanceSquaredTriangleTriangle} and the exact path of {@code RobustPredicates}.
+ * Determinism: results follow the library's determinism
  * settings (see {@code docs/determinism.md}); the culling batch gives the same results on its SIMD and scalar paths, and
  * {@code RobustPredicates} gives the exact sign on every platform. Errors: most methods do not validate their
  * arguments, so NaN inputs give NaN or {@code false} results and degenerate input gives the result each method
  * documents; methods that take counts or option codes ({@code BoundingVolumes*}, {@code PolygonsIntersection})
- * throw {@link java.lang.IllegalArgumentException}, and the older array methods ({@code MeshMath},
- * {@code CullingKernels}) rely on array bounds checks. Precision and naming: classes ending in {@code f} work in
+ * throw {@link java.lang.IllegalArgumentException}, and the older array methods in
+ * {@code CullingKernels} rely on array bounds checks. Precision and naming: classes ending in {@code f} work in
  * float and their {@code d} twins in double; the unsuffixed classes work in float, except {@code RobustPredicates}
  * (double, with float overloads) and {@code GeometryUtils} (float and double overloads).
  */

@@ -26,7 +26,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      - uses: ./.github/actions/ci-dependencies
 
       - name: Build benchmark uber-jar
         run: mvn -B -q clean package -Pbench -DskipTests

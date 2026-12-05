@@ -27,7 +27,6 @@ calls these kernels. Frustum culling lives in the same `geometry` package but ha
 | AABB of an OBB, capsule, cylinder or transformed points | `BoundingVolumesf.aabOfObb` and the other `aabOf*` methods | No allocation |
 | Morton and Hilbert codes for sorting and linear BVHs | `SpatialCodes` | Integer grid coordinates in, codes out |
 | Barycentric coordinates, triangle area, winding, quality | `MeshMath` | Single precision |
-| Vertex normals and tangents of an indexed mesh | `MeshMath.vertexNormals`, `MeshMath.vertexTangents` | Flat arrays |
 | Triangle normal, tangent frame, perpendicular vectors | `GeometryUtils` | Float and double overloads |
 | Point in many concave polygons (with holes) | `PolygonsIntersection` | Build once, test many points |
 | Signed distance to a sphere, box, capsule, cylinder, torus | `Sdf3f`, `Sdf3d` | Negative inside |
@@ -218,13 +217,8 @@ as unsigned, so codes with the top bit set decode correctly. None of these metho
 - Quality measures for mesh processing: `MeshMath.triangleAspectRatio` (1 for equilateral, growing as the triangle
   degenerates), `MeshMath.triangleRadiusRatio` (1 for equilateral, 0 for degenerate) and `MeshMath.triangleMinAngle`
   (radians).
-- `MeshMath.vertexNormals` takes packed positions and three indices per triangle and writes one normal per vertex
-  (3 floats). With `angleWeighted` false, face normals are weighted by area; with true, by the corner angle, which
-  does not depend on how faces are triangulated. Vertices with no usable face get the zero vector.
-- `MeshMath.vertexTangents` writes 4 floats per vertex in the style of MikkTSpace: a unit tangent and a handedness
-  `w = ±1`, with the bitangent `w · (n × t)`. It does not split vertices at mirrored UV seams; split the mesh first.
-  It accumulates in a caller-owned `double` scratch array of `MeshMath.vertexTangentsScratchSize` elements, so no
-  `MeshMath` method allocates.
+
+MeshForge generates vertex normals and tangent frames for indexed meshes.
 
 `GeometryUtils` has the per-triangle helpers: `GeometryUtils.normal` (unit normal of three points),
 `GeometryUtils.tangent`, `GeometryUtils.bitangent` and `GeometryUtils.tangentBitangent` from positions and UVs, and
@@ -378,7 +372,7 @@ when you also need the singular values (for example, to detect inverted elements
   The fixed-size `linalg` kernels use per-thread scratch arrays created on a thread's first call.
 - Allocation proportional to the input: the `BoundingVolumesf` fitting methods and `LeastSquaresf.solve`
   (`rows · cols + rows` doubles; `Q` is never formed). The `LeastSquaresf.solve` overload that takes scratch
-  (`LeastSquaresf.scratchSize`) and `MeshMath.vertexTangents` allocate nothing.
+  (`LeastSquaresf.scratchSize`) allocates nothing.
 - `RobustPredicates` allocates only when it falls back to exact arithmetic for near-degenerate input. A NaN or
   infinite coordinate gives NaN.
 - `ClosestPointsf.segmentAab` is exact (every candidate evaluated in double). `Contactsf.aabbAabb` gives the exact

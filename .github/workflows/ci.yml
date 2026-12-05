@@ -28,7 +28,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      - uses: ./.github/actions/ci-dependencies
 
       - name: Show platform
         run: |
@@ -80,7 +81,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      - uses: ./.github/actions/ci-dependencies
 
       - name: Package the library and the examples
         run: mvn -B -q package -DskipTests -Dcheckstyle.skip -Dspotbugs.skip -Djacoco.skip -Dmaven.javadoc.skip
@@ -109,7 +111,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      - uses: ./.github/actions/ci-dependencies
 
       - name: Install the library
         run: mvn -B -q install -DskipTests -Dcheckstyle.skip -Dspotbugs.skip -Djacoco.skip -Dmaven.javadoc.skip
@@ -118,9 +121,9 @@ jobs:
         run: |
           curl -fsSL -o dynamisgpu.zip \
             "https://github.com/ljramones/DynamicGPU/releases/download/v${DYNAMISGPU_VERSION}/dynamisgpu-${DYNAMISGPU_VERSION}-maven.zip"
+          echo "57243c6b5dce8696c40ab4ab9d76a0bb0cad9e7434f9bd81b16ede3dcb3eb500  dynamisgpu.zip" | shasum -a 256 -c -
           unzip -q dynamisgpu.zip -d dynamisgpu
-          mkdir -p ~/.m2/repository
-          cp -R dynamisgpu/dynamisgpu-${DYNAMISGPU_VERSION}/repository/. ~/.m2/repository/
+          cp -R "dynamisgpu/dynamisgpu-${DYNAMISGPU_VERSION}/repository/." "$MAVEN_REPOSITORY/"
 
       - name: Install lavapipe and the Vulkan loader
         run: |
@@ -153,7 +156,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      - uses: ./.github/actions/ci-dependencies
 
       - name: Build benchmark uber-jar
         run: mvn -B -q clean package -Pbench -DskipTests

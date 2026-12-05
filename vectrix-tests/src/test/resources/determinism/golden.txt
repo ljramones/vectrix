@@ -8689,12 +8689,9 @@ geometry.MeshMath.triangleArea(Vector3fc,Vector3fc,Vector3fc) a4f59f43f869b965
 geometry.MeshMath.triangleAspectRatio(Vector3fc,Vector3fc,Vector3fc) a5f8452e3226befb
 geometry.MeshMath.triangleMinAngle(Vector3fc,Vector3fc,Vector3fc) a52ec99048335eda
 geometry.MeshMath.triangleRadiusRatio(Vector3fc,Vector3fc,Vector3fc) ea007d3a2cd1614e
-geometry.MeshMath.vertexTangentsScratchSize(int) 9b4d0919ffbdbbab
 geometry.MeshMath.winding2D(Vector2fc,Vector2fc,Vector2fc) 10c25cd5c45e2426
 geometry.MeshMath.barycentric(Vector3fc,Vector3fc,Vector3fc,Vector3fc,Vector3f) 924e836031361b55
 geometry.MeshMath.closestPointOnTriangle(Vector3fc,Vector3fc,Vector3fc,Vector3fc,Vector3f) 89ffccc0649e2a47
-geometry.MeshMath.vertexNormals(float[],int[],int,boolean,float[]) c5a259280d2af2dd
-geometry.MeshMath.vertexTangents(float[],float[],float[],int[],int,float[],double[],int) 3f971e328f8ebf27
 geometry.RayAabIntersection.test(float,float,float,float,float,float) f429eae41ade42a6
 geometry.RayAabIntersection.set(float,float,float,float,float,float) ac6a3bfae3c3aa6e
 geometry.RobustPredicates.incircle(double,double,double,double,double,double,double,double) f6c3c34bd5ca797b
@@ -8721,10 +8718,6 @@ geometry.SpatialCodes.morton3d64(int,int,int) 5b4777e1d6dd3099
 geometry.SpatialCodes.hilbert2dToXy(long,int,int[]) f60f17a443268900
 geometry.SpatialCodes.hilbert3dToXyz(long,int,int[]) a3bec6acd8ec2135
 gpu.Half.pack(float) 1afa5c72eecd3c8d
-gpu.MeshletCones.isBackfacing(float,float,float,float,float,float,float,float,float,float,float) 9d908ecfb6b256de
-gpu.MeshletCones.normalCone(float[],int[],int,int,Vector4f) 58b66cd2926116b3
-gpu.MeshletCones.quantize(float,float,float,float) 38aaa360434b1452
-gpu.MeshletCones.dequantize(int,Vector4f) 0059a3e7b74cae8e
 gpu.OctaNormal.encodeSnorm16(float,float,float) 4c9134fa3a340e7d
 gpu.OctaNormal.decodeSnorm16(int,Vector3f) b5843cb4a043d2ee
 gpu.PackedFormats.decodeSrgb8(int) 4679c4d8ba36f3a2

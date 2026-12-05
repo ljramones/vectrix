@@ -40,13 +40,12 @@ import org.dynamisengine.vectrix.core.Vector4f;
 import org.dynamisengine.vectrix.geometry.BoundingVolumesd;
 import org.dynamisengine.vectrix.geometry.BoundingVolumesf;
 import org.dynamisengine.vectrix.geometry.FrustumPlanes;
-import org.dynamisengine.vectrix.gpu.MeshletCones;
 import org.dynamisengine.vectrix.gpu.PackedFormats;
 import org.dynamisengine.vectrix.gpu.PackedNorm;
 import org.dynamisengine.vectrix.linalg.Svd3d;
 import org.junit.jupiter.api.Test;
 
-/** GPU data contracts (2.4.0): packed formats, meshlet cones, sphere bounds, frustum packing. */
+/** GPU data contracts (2.4.0): packed formats, sphere bounds, frustum packing. */
 class GpuContractsTest {
 
     @Test
@@ -174,88 +173,6 @@ class GpuContractsTest {
             assertEquals(sign, s, "bitangent sign, frame " + i);
             assertTrue(n.distance(n0) < 2e-4 && t.distance(tOrtho) < 2e-4, "frame " + i + " " + n + " " + t);
         }
-    }
-
-    @Test
-    void meshletConesAreTightAndConservative() {
-        SplittableRandom r = new SplittableRandom(4);
-        Vector4f cone = new Vector4f(), qcone = new Vector4f();
-        int culled = 0, qculled = 0;
-        for (int trial = 0; trial < 300; trial++) {
-            Vector3d a0 = new Vector3d(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-            double spread = r.nextDouble(0, 1.3);
-            int tris = r.nextInt(1, 40);
-            float[] xyz = new float[9 * tris];
-            int[] idx = new int[3 * tris];
-            for (int k = 0; k < tris; k++) {
-                // a random normal within spread of a0, and a small triangle with that normal
-                Vector3d nrm;
-                do {
-                    nrm = new Vector3d(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize();
-                } while (Math.acos(Math.min(1, nrm.dot(a0))) > spread);
-                Vector3d u = new Vector3d(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).orthogonalize(nrm);
-                Vector3d w = new Vector3d(nrm).cross(u);
-                Vector3d p = new Vector3d(r.nextDouble(-1, 1), r.nextDouble(-1, 1), r.nextDouble(-1, 1));
-                Vector3d[] v = {p, new Vector3d(p).add(new Vector3d(u).mul(0.1)), new Vector3d(p).add(new Vector3d(w).mul(0.1))};
-                for (int j = 0; j < 3; j++) {
-                    xyz[9 * k + 3 * j] = (float) v[j].x;
-                    xyz[9 * k + 3 * j + 1] = (float) v[j].y;
-                    xyz[9 * k + 3 * j + 2] = (float) v[j].z;
-                    idx[3 * k + j] = 3 * k + j;
-                }
-            }
-            float cosA = MeshletCones.normalCone(xyz, idx, 0, tris, cone);
-            double[] normals = new double[3 * tris];
-            double bestSampled = -1;
-            for (int k = 0; k < tris; k++) {
-                Vector3d e1 = new Vector3d(xyz[9 * k + 3] - xyz[9 * k], xyz[9 * k + 4] - xyz[9 * k + 1], xyz[9 * k + 5] - xyz[9 * k + 2]);
-                Vector3d e2 = new Vector3d(xyz[9 * k + 6] - xyz[9 * k], xyz[9 * k + 7] - xyz[9 * k + 1], xyz[9 * k + 8] - xyz[9 * k + 2]);
-                Vector3d nk = e1.cross(e2).normalize();
-                normals[3 * k] = nk.x;
-                normals[3 * k + 1] = nk.y;
-                normals[3 * k + 2] = nk.z;
-                assertTrue(cone.x * nk.x + cone.y * nk.y + cone.z * nk.z >= cosA, "cone contains normal " + k + " trial " + trial);
-            }
-            for (int s = 0; s < 4000; s++) { // no sampled axis near a0 gives a tighter cone
-                Vector3d ax = new Vector3d(a0).add(r.nextGaussian() * 0.3, r.nextGaussian() * 0.3, r.nextGaussian() * 0.3).normalize();
-                double m = 1;
-                for (int k = 0; k < tris; k++) {
-                    m = Math.min(m, ax.x * normals[3 * k] + ax.y * normals[3 * k + 1] + ax.z * normals[3 * k + 2]);
-                }
-                bestSampled = Math.max(bestSampled, m);
-            }
-            if (bestSampled > 0.01) {
-                assertTrue(cosA >= bestSampled - 1e-4, "tight: " + cosA + " vs sampled " + bestSampled);
-            }
-            int q = MeshletCones.quantize(cone.x, cone.y, cone.z, cone.w);
-            MeshletCones.dequantize(q, qcone);
-            for (int k = 0; k < tris; k++) {
-                assertTrue(qcone.x * normals[3 * k] + qcone.y * normals[3 * k + 1] + qcone.z * normals[3 * k + 2] >= qcone.w,
-                        "quantized cone contains normal " + k);
-            }
-            Vector4f sphere = BoundingVolumesf.minimalSphere(xyz, 3 * tris, new Vector4f());
-            for (int c = 0; c < 200; c++) {
-                float ex = (float) (r.nextGaussian() * 6), ey = (float) (r.nextGaussian() * 6), ez = (float) (r.nextGaussian() * 6);
-                for (Vector4f cn : new Vector4f[] {cone, qcone}) {
-                    if (!MeshletCones.isBackfacing(sphere.x, sphere.y, sphere.z, sphere.w, cn.x, cn.y, cn.z, cn.w, ex, ey, ez)) {
-                        continue;
-                    }
-                    if (cn == cone) {
-                        culled++;
-                    } else {
-                        qculled++;
-                    }
-                    for (int k = 0; k < tris; k++) {
-                        for (int j = 0; j < 3; j++) {
-                            double vx = xyz[9 * k + 3 * j] - ex, vy = xyz[9 * k + 3 * j + 1] - ey, vz = xyz[9 * k + 3 * j + 2] - ez;
-                            assertTrue(normals[3 * k] * vx + normals[3 * k + 1] * vy + normals[3 * k + 2] * vz > 0,
-                                    "culled a cluster with a front-facing triangle, trial " + trial);
-                        }
-                    }
-                }
-            }
-        }
-        assertTrue(culled > 1000 && qculled > 500, "the test culls: " + culled + " / " + qculled);
     }
 
     @Test

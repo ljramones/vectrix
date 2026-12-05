@@ -280,10 +280,6 @@ class HotPathAllocationTest {
         assertNoAllocation("PackedFormats.packR11G11B10F", () -> org.dynamisengine.vectrix.gpu.PackedFormats.packR11G11B10F(
                 1.5f, 20f, 0.01f));
         assertNoAllocation("PackedFormats.encodeSrgb8", () -> org.dynamisengine.vectrix.gpu.PackedFormats.encodeSrgb8(0.4f));
-        assertNoAllocation("MeshletCones.isBackfacing", () -> org.dynamisengine.vectrix.gpu.MeshletCones.isBackfacing(0, 0, 0,
-                1, 0, 0, 1, 0.8f, 0, 0, -10));
-        assertNoAllocation("MeshletCones.quantize", () -> org.dynamisengine.vectrix.gpu.MeshletCones.quantize(0.6f, 0, 0.8f,
-                0.7f));
         assertNoAllocation("BoundingVolumesf.transformSphere", () -> org.dynamisengine.vectrix.geometry.BoundingVolumesf
                 .transformSphere(sph, sphM, sphOut));
         assertNoAllocation("ShProduct.multiplyL2", () -> org.dynamisengine.vectrix.sh.ShProduct.multiplyL2(c9, c9, c9));
@@ -320,21 +316,8 @@ class HotPathAllocationTest {
         assertNoAllocation("SpatialCodes.hilbert3dToXyz", () -> org.dynamisengine.vectrix.geometry.SpatialCodes
                 .hilbert3dToXyz(123456L, 10, xyz));
         assertNoAllocation("SpatialCodes.morton2dX", () -> org.dynamisengine.vectrix.geometry.SpatialCodes.morton2dX(-5));
-        // a cube: 8 vertices, 12 triangles
+        // Eight corners for the k-DOP bounds below.
         float[] pos = {0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1};
-        int[] idx = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 0, 4, 7,
-            0, 7, 3};
-        float[] nrm = new float[24];
-        float[] uv = new float[16];
-        for (int i = 0; i < 16; i++) {
-            uv[i] = (i * 7 % 5) * 0.25f;
-        }
-        float[] tan = new float[32];
-        double[] scratch = new double[org.dynamisengine.vectrix.geometry.MeshMath.vertexTangentsScratchSize(8)];
-        assertNoAllocation("MeshMath.vertexNormals", () -> org.dynamisengine.vectrix.geometry.MeshMath.vertexNormals(pos,
-                idx, 12, true, nrm));
-        assertNoAllocation("MeshMath.vertexTangents", () -> org.dynamisengine.vectrix.geometry.MeshMath.vertexTangents(pos,
-                nrm, uv, idx, 12, tan, scratch, 0));
         Vector3f ta = new Vector3f(0, 0, 0), tb = new Vector3f(1, 0, 0), tc = new Vector3f(0.3f, 0.8f, 0);
         assertNoAllocation("MeshMath.triangleMinAngle", () -> org.dynamisengine.vectrix.geometry.MeshMath.triangleMinAngle(
                 ta, tb, tc));
