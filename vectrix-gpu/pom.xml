@@ -35,10 +35,9 @@
     <properties>
         <!-- Kept equal to the library version by ExamplesVersionTest in the library build. -->
         <vectrix.version>4.2.0-SNAPSHOT</vectrix.version>
-        <!-- 1.0.3 and later compile with IEEE floating point by default (no fusing on Metal, no MoltenVK fast math);
-             1.1.0 adds the measured GpuCapabilities.FUSED_FMA the tests use to choose devices; 1.2.0 adds capability
-             tiers and refuses SPIR-V that needs a feature the device lacks (these kernels declare only Shader). -->
-        <dynamisgpu.version>1.13.0</dynamisgpu.version>
+        <!-- ShaderBuild emits SPV_KHR_float_controls. The Vulkan backend checks the requested
+             floating-point mode before creating the pipeline; native Metal retains IEEE math. -->
+        <dynamisgpu.version>1.17.1</dynamisgpu.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.10.3</junit.version>

@@ -28,15 +28,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.dynamisengine.gpu.api.compute.Backend;
@@ -312,6 +316,34 @@ class KernelManifestTest {
             String source = new String(metal, StandardCharsets.UTF_8);
             assertTrue(source.startsWith("#pragma METAL fp math_mode(safe)\n#pragma METAL fp contract(off)\n"),
                     kernel + ".metal must disable fused multiply-adds");
+        }
+    }
+
+    @Test
+    void allVulkanEntryPointsRequestFloat32Preservation() throws IOException {
+        for (String tree : List.of("main", "test")) {
+            Path root = Path.of("src", tree, "resources");
+            try (var files = Files.walk(root)) {
+                for (Path module : files.filter(p -> p.toString().endsWith(".spv")).toList()) {
+                    var words = ByteBuffer.wrap(Files.readAllBytes(module)).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
+                    Set<Integer> entries = new HashSet<>();
+                    Set<Integer> preserved = new HashSet<>();
+                    for (int i = 5; i < words.limit();) {
+                        int op = words.get(i) & 0xffff;
+                        int length = words.get(i) >>> 16;
+                        assertTrue(length > 0 && length <= words.limit() - i, module.toString());
+                        if (op == 15) { // OpEntryPoint
+                            entries.add(words.get(i + 2));
+                        }
+                        if (op == 16 && length == 4 && words.get(i + 2) == 4461 && words.get(i + 3) == 32) {
+                            preserved.add(words.get(i + 1)); // SignedZeroInfNanPreserve 32
+                        }
+                        i += length;
+                    }
+                    assertTrue(!entries.isEmpty(), module.toString());
+                    assertEquals(entries, preserved, module.toString());
+                }
+            }
         }
     }
 

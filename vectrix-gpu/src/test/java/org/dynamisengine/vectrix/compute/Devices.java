@@ -82,6 +82,9 @@ final class Devices {
             if (n.equals("reference")) {
                 return true;
             }
+            if (n.equals("vulkan") && !supportsFloat32Parity(adapter(n))) {
+                return false;
+            }
             try (GpuDevice device = open(n)) {
                 return device.capabilities().shaderFeatures()
                         .contains(org.dynamisengine.gpu.api.compute.GpuCapabilities.FUSED_FMA);
@@ -123,6 +126,20 @@ final class Devices {
 
     /** Opens the first device of backend {@code name}. */
     static GpuDevice open(String name) {
+        GpuAdapter adapter = adapter(name);
+        if (name.equals("vulkan")) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(supportsFloat32Parity(adapter),
+                    "Vectrix SPIR-V requires shaderSignedZeroInfNanPreserveFloat32 for NaN, infinity and signed zero");
+        }
+        return adapter.open();
+    }
+
+    private static boolean supportsFloat32Parity(GpuAdapter adapter) {
+        return adapter.capabilities().shaderFeatures().contains(
+                org.dynamisengine.gpu.api.compute.GpuCapabilities.SIGNED_ZERO_INF_NAN_PRESERVE_FP32);
+    }
+
+    private static GpuAdapter adapter(String name) {
         GpuProvider provider = switch (name) {
             case "reference" -> new ReferenceProvider();
             case "metal" -> provider("org.dynamisengine.gpu.metal.MetalProvider");
@@ -133,7 +150,7 @@ final class Devices {
         if (adapters.isEmpty()) {
             throw new AssertionError(name + " was requested but has no device");
         }
-        return adapters.get(0).open();
+        return adapters.get(0);
     }
 
     private static GpuProvider provider(String className) {
