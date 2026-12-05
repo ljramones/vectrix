@@ -101,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      DYNAMISGPU_VERSION: "1.13.0"
+      DYNAMISGPU_VERSION: "1.17.1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -121,16 +121,23 @@ jobs:
         run: |
           curl -fsSL -o dynamisgpu.zip \
             "https://github.com/ljramones/DynamicGPU/releases/download/v${DYNAMISGPU_VERSION}/dynamisgpu-${DYNAMISGPU_VERSION}-maven.zip"
-          echo "57243c6b5dce8696c40ab4ab9d76a0bb0cad9e7434f9bd81b16ede3dcb3eb500  dynamisgpu.zip" | shasum -a 256 -c -
+          echo "4f1287a4d00b539faff7ede97d137eced7a19918c95047f1c36260f83914ab8b  dynamisgpu.zip" | shasum -a 256 -c -
           unzip -q dynamisgpu.zip -d dynamisgpu
           cp -R "dynamisgpu/dynamisgpu-${DYNAMISGPU_VERSION}/repository/." "$MAVEN_REPOSITORY/"
 
       - name: Install lavapipe and the Vulkan loader
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1
+          sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1 vulkan-tools
           echo "VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)" >> "$GITHUB_ENV"
           echo "VK_LOADER=$(ls /usr/lib/*-linux-gnu/libvulkan.so.1 | head -1)" >> "$GITHUB_ENV"
+
+      - name: Show active Vulkan driver and LLVM versions
+        env:
+          XDG_RUNTIME_DIR: ${{ runner.temp }}
+        run: |
+          vulkaninfo --summary
+          dpkg-query -W mesa-vulkan-drivers 'libllvm*'
 
       - name: Build and test vectrix-gpu (reference backend and lavapipe)
         run: mvn -B -f vectrix-gpu/pom.xml verify -Pvulkan -Ddynamisgpu.vk.loader="$VK_LOADER"

@@ -152,18 +152,17 @@ Two traps when editing it:
 
 ## Building
 
-Install the library first. vectrix-gpu always builds against the library version in the same commit.
+Vectrix GPU uses the library from the same checkout and the published DynamisGPU 1.17.1 bundle. Set
+`MAVEN_REPOSITORY` to the build repository where the pinned Dynamis Parent bundle has been installed.
 
 ```bash
-mvn install -DskipTests                       # in the repository root
+export MAVEN_OPTS="${MAVEN_OPTS:-} -Dmaven.repo.local=$MAVEN_REPOSITORY"
+curl -fsSLO https://github.com/ljramones/DynamicGPU/releases/download/v1.17.1/dynamisgpu-1.17.1-maven.zip
+echo "4f1287a4d00b539faff7ede97d137eced7a19918c95047f1c36260f83914ab8b  dynamisgpu-1.17.1-maven.zip" | shasum -a 256 -c -
+unzip -q dynamisgpu-1.17.1-maven.zip
+sh dynamisgpu-1.17.1/install.sh "-Dmaven.repo.local=$MAVEN_REPOSITORY"
+mvn install -DskipTests
 mvn -f vectrix-gpu/pom.xml verify
-```
-
-DynamisGPU comes from its GitHub Release when it isn't already in your local repository:
-
-```bash
-curl -fsSLO https://github.com/ljramones/DynamicGPU/releases/download/v1.13.0/dynamisgpu-1.13.0-maven.zip
-unzip -q dynamisgpu-1.13.0-maven.zip && cp -R dynamisgpu-1.13.0/repository/. ~/.m2/repository/
 ```
 
 ## Testing
@@ -196,6 +195,13 @@ Mesa's lavapipe computes it that way.
 - **Tests that don't:** everything else runs everywhere, including the integer, conversion and engine kernels and
   `sqrt`.
 - **No silent skips on Apple:** `DeviceCapabilitiesTest` requires a fused `fma` on Metal and MoltenVK.
+
+Every Vectrix SPIR-V entry point requests `SignedZeroInfNanPreserve 32`. The Vulkan backend checks
+`shaderSignedZeroInfNanPreserveFloat32` before creating the pipeline. On a device without this
+property, Vulkan gives no guarantee for NaN, infinity or signed-zero results. All 68 Vectrix SPIR-V
+modules require this execution mode, so pipeline creation fails even for finite inputs. JUnit marks
+Vulkan cases that need these kernels as skipped and reports the missing property. Device capability
+checks can still run. Native Metal and the CPU reference run their usual parity checks.
 
 **CI:** the CI runners have no GPU, so the GPU kernels job runs the Vulkan profile on lavapipe, a CPU implementation of
 Vulkan. That checks the kernels that need no `fma` bit for bit, and creates their pipelines on a second, non-Apple
