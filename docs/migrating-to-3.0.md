@@ -52,7 +52,7 @@ signatures and change their results, so search your code for them.
 | `ShConvolution.evaluateIrradiance(coeffs, nx, ny, nz, scratch, rgb)` | `ShConvolution.evaluateL2(coeffs, nx, ny, nz, scratch, rgb)` |
 | `SphericalGaussiansf.fit(dirs, weights, count, dest)` (and d) | `fit(dirs, dirsOffset, weights, weightsOffset, count, dest)`; pass 0 for both offsets |
 | `Atmosphere.multipleScatteringLut(m, w, h, dirs, steps, out)` | Adds `scratch, scratchOffset` before `out`; size it with `Atmosphere.multipleScatteringLutScratchSize()` |
-| `MeshMath.vertexTangents(...)` | Takes `double[] scratch, int scratchOffset`; size it with `MeshMath.vertexTangentsScratchSize(vertexCount)` |
+| Mesh-wide tangent generation | In Vectrix 3.0 this required caller-owned scratch. Current callers generate vertex tangents in MeshForge. |
 | `CurveReparameterizer3f.buildArcLengthTableForBezier` and the other table builders (and 3d) | Return the segment's arc length instead of `dest`; use the `dest` you passed |
 | `Toeplitz.levinsonDurbin` | Needs `Toeplitz.levinsonDurbinScratchSize(p)` doubles of scratch (was p + 1) |
 | `GpuTransformWriteKernels.writeMatrix4fFromPackedAffine` | Takes an `outOff` before `count`; pass 0 (now in DynamisGPU's `dynamis-gpu-vectrix`) |

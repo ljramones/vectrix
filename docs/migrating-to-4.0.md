@@ -106,8 +106,8 @@ The GPU layout classes deprecated in 3.3 are gone from `gpu`. They have lived in
 | `gpu.VertexLayout`, `gpu.VertexAttribute`, `gpu.VertexAttributeFormat` | `org.dynamisengine.gpu.api.layout.VertexLayout`, `org.dynamisengine.gpu.api.layout.VertexAttribute`, `org.dynamisengine.gpu.api.layout.VertexFormat` (`dynamis-gpu-api`), bound by shader location |
 | `gpu.GpuTransformLayout`, `gpu.GpuTransformWriteKernels`, `gpu.InstanceSubmissionPipeline` | `org.dynamisengine.gpu.vectrix.GpuTransformLayout`, `org.dynamisengine.gpu.vectrix.GpuTransformWriteKernels`, `org.dynamisengine.gpu.vectrix.InstanceSubmissionPipeline` (`dynamis-gpu-vectrix`) |
 
-The numeric encodings stay in `gpu`: `Half`, `PackedNorm`, `PackedFormats`, `OctaNormal`, `QuatCompression` and
-`MeshletCones`. [Getting data to the GPU](guides/gpu-data.md) lists where everything lives.
+The numeric encodings stay in `gpu`: `Half`, `PackedNorm`, `PackedFormats`, `OctaNormal` and `QuatCompression`.
+Meshlet cone construction subsequently moved to MeshForge. [Getting data to the GPU](guides/gpu-data.md) lists the current APIs.
 
 ## New
 
