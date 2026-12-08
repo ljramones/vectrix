@@ -12,7 +12,7 @@ Vectrix (package `org.dynamisengine.vectrix`) is a fork of JOML (Java OpenGL Mat
 mvn verify                       # Whole reactor: compile, test, checkstyle, SpotBugs, the coverage gate, jars (plain and -simd), examples
 mvn test                         # Run JUnit 5 tests only
 mvn package -DskipTests          # Build the jars without tests
-mvn verify -pl vectrix-ml -am    # One jar and what it depends on
+mvn verify -pl vectrix-signal -am    # One jar and what it depends on
 mvn clean package -Pbench -DskipTests  # vectrix-tests/target/benchmarks.jar
 mvn clean verify -Pexperimental  # Experimental profile (Vector API, FFM, JVMCI; also runs the experimental tests)
 mvn clean verify -Pexperimental -Dvectrix.test.jvmArgs=-Djoml.forceFfm=true  # run the suite on the FFM backend

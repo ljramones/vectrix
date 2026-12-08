@@ -6,6 +6,32 @@ The format is based on Keep a Changelog and this project adheres to Semantic Ver
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-08
+New in this release:
+- **Vectrix is the CPU math library again.** The neural and compute kernels (`vectrix-ml`) and their GPU twins
+  (`vectrix-gpu`) left Vectrix: they now live in [DynamisMLKernels](https://github.com/ljramones/DynamisMLKernels)
+  (`dynamis-ml-kernels-cpu`, `dynamis-ml-kernels-gpu`), shared by NNJava and ExpressoInference. General GPU kernels
+  belong to DynamisGPU.
+- **Mesh-level frame and cone generation moved to MeshForge.**
+- The remaining modules (`vectrix-core`, `vectrix-render`, `vectrix-signal` and the `vectrix` aggregate) keep their
+  results: no numerical change from 4.1.0.
+
+Previewed as 5.0.0-alpha.1 (2026-12-05, `3ae211f`) and 5.0.0-alpha.2 (2026-12-05, `b6584e5`). The library code is
+identical to 5.0.0-alpha.2.
+
+### Removed
+- **`vectrix-ml`** (`org.dynamisengine.vectrix.nn`, `org.dynamisengine.vectrix.compute`): activations, attention,
+  softmax, norms, losses, RoPE, `Pointwise`, `Embedding`, GEMM and the other neural kernels. Use
+  `dynamis-ml-kernels-cpu` (`org.dynamisengine.nn.cpu`), which keeps their fixed-order results.
+- **`vectrix-gpu`**: the GPU twins of those kernels. Use `dynamis-ml-kernels-gpu` (`org.dynamisengine.nn.gpu.primitives`)
+  and DynamisGPU's `dynamis-gpu-kernels`.
+- **`MeshMath.vertexNormals`, `vertexTangentsScratchSize` and `vertexTangents`**, and **`MeshletCones`**
+  (`vectrix-render`): use MeshForge's mesh-level generators.
+- The `vectrix` aggregate no longer brings `vectrix-ml`.
+
+### Changed
+- The examples drop `TinyNetwork`, which used `vectrix-ml`.
+
 ## [4.1.0] - 2026-11-25
 New in this release:
 - **GPU twins of the double-precision kernels.** vectrix-gpu emulates IEEE double arithmetic with 64-bit integers
