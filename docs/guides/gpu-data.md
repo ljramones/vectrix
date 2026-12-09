@@ -115,7 +115,7 @@ calls them never requests native access.
 
 These classes moved to DynamisGPU 1.2.0, where they sit next to the code that binds the buffers. The Vectrix
 copies in `gpu` are deprecated in 3.3 and removed in 4.0; DynamisGPU's
-[GPU data layouts](https://github.com/ljramones/DynamicGPU/blob/main/docs/gpu-data-layouts.md) guide documents the new ones.
+[GPU data layouts](https://github.com/ljramones/DynamisGPU/blob/main/docs/gpu-data-layouts.md) guide documents the new ones.
 
 | Job | DynamisGPU class | Module |
 |---|---|---|
