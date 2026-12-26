@@ -19,6 +19,7 @@ public final class Examples {
         ALL.put("sh-lighting", ShLighting::main);
         ALL.put("signal", SignalProcessing::main);
         ALL.put("kalman", KalmanTracking::main);
+        ALL.put("network", TinyNetwork::main);
     }
 
     private Examples() {

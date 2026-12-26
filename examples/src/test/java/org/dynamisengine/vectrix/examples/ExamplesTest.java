@@ -161,5 +161,10 @@ class ExamplesTest {
         assertEquals(1, r.rejected(), "only the wild measurement is gated out");
     }
 
-
+    @Test
+    void networkLearnsTheCircle() {
+        TinyNetwork.Result r = TinyNetwork.run();
+        assertTrue(r.lastLoss() < r.firstLoss() / 5, r.firstLoss() + " -> " + r.lastLoss());
+        assertTrue(r.testAccuracy() > 0.95f, "accuracy " + r.testAccuracy());
+    }
 }
